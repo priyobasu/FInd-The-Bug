@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Bug Hunter Game! 🐛</title>
+    <style>
+        :root {
+            --dark: #2d3436;
+            --btn-blue: #74b9ff;
+            --mint: #55efc4;
+            --berry: #fd79a8;
+            --sunshine: #ffeaa7;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background-color: var(--sunshine);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            transition: background-color 0.5s ease;
+        }
+
+        .quiz-container {
+            background-color: #ffffff;
+            border: 4px solid var(--dark);
+            border-radius: 24px;
+            box-shadow: 0 12px 0px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 750px;
+            padding: 30px;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        h1, h2, h3 {
+            color: var(--dark);
+            text-align: center;
+            margin-top: 0;
+        }
+
+        .btn {
+            background-color: var(--btn-blue);
+            color: white;
+            border: 3px solid var(--dark);
+            padding: 12px 28px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            display: block;
+            margin: 20px auto 0 auto;
+            box-shadow: 0 5px 0 var(--dark);
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        .btn:hover {
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 var(--dark);
+        }
+
+        .btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 0px 0 var(--dark);
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px dashed var(--dark);
+            font-size: 18px;
+        }
+
+        .level-badge {
+            background-color: var(--berry);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 10px;
+            border: 2px solid var(--dark);
+            font-weight: bold;
+        }
+
+        .timer-box {
+            background-color: #ff7675;
+            padding: 6px 16px;
+            border-radius: 20px;
+            color: white;
+            border: 2px solid var(--dark);
+            font-weight: bold;
+        }
+
+        /* Code Block with Line Numbers */
+        .code-window {
+            background-color: #2d3436;
+            color: #fff;
+            padding: 15px;
+            border-radius: 12px;
+            margin: 15px 0;
+            border: 3px solid var(--dark);
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 18px;
+            line-height: 1.5;
+        }
+
+        .code-line {
+            display: flex;
+        }
+
+        .line-number {
+            color: #b2bec3;
+            width: 35px;
+            text-align: right;
+            margin-right: 15px;
+            user-select: none;
+            border-right: 1px solid #636e72;
+            padding-right: 5px;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .option-btn {
+            background-color: #fff;
+            border: 3px solid var(--dark);
+            padding: 14px;
+            text-align: left;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            font-family: inherit;
+            box-shadow: 0 4px 0 var(--dark);
+            transition: all 0.1s;
+        }
+
+        .option-btn:hover:not([disabled]) {
+            background-color: #f7f1e3;
+        }
+
+        .option-btn.correct {
+            background-color: #2ecc71 !important;
+            color: white;
+        }
+
+        .option-btn.wrong {
+            background-color: #ff7675 !important;
+            color: white;
+        }
+
+        .explanation-box {
+            margin-top: 20px;
+            padding: 15px;
+            border: 3px solid var(--dark);
+            background-color: #ffeaa7;
+            border-radius: 12px;
+            display: none;
+            font-size: 16px;
+        }
+
+        /* Worksheet Template Style */
+        .worksheet {
+            border: 4px dashed #6c5ce7;
+            background-color: #fff;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 20px 0;
+            background-image: radial-gradient(#ced6e0 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .worksheet-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 2px dashed #b2bec3;
+            font-size: 18px;
+        }
+
+        .checkbox-done {
+            font-size: 24px;
+            color: #2ecc71;
+        }
+
+        .encouraging-msg {
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+            color: #6c5ce7;
+            margin-top: 15px;
+            animation: bounce 1s infinite alternate;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-5px); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    
+    <!-- PAGE 1: Welcome -->
+    <div id="page-welcome" class="page active">
+        <h1>🐛 Python Bug Hunter! 🕵️‍♂️</h1>
+        <p style="text-align: center; font-size: 18px;">Can you find the coding mistakes? Some codes have broken lines, and others need you to pick the perfectly fixed version!</p>
+        <p style="text-align: center; font-weight: bold; color: var(--berry);">⏱️ You get 50 seconds per question. 3 Levels total!</p>
+        <button class="btn" onclick="startQuiz()">Start Hunting! 🚀</button>
+    </div>
+
+    <!-- PAGE 2: Main Game runner -->
+    <div id="page-game" class="page">
+        <div class="quiz-header">
+            <span id="level-indicator" class="level-badge">Level 1</span>
+            <span id="question-tracker">Question 1/10</span>
+            <span class="timer-box">⏱️ <span id="timer-count">50</span>s</span>
+        </div>
+        <h3 id="question-text">Where is the mistake in this code?</h3>
+        
+        <div class="code-window" id="code-box"></div>
+        
+        <div class="options-container" id="options-box"></div>
+        
+        <div class="explanation-box" id="explanation-box">
+            <strong>💡 Code Detective Notes:</strong> <span id="explanation-text"></span>
+        </div>
+        
+        <button class="btn" id="next-btn" onclick="handleNextProgression()" style="display: none;">Next ➡️</button>
+    </div>
+
+    <!-- PAGE 3: Mid-Level Break Options -->
+    <div id="page-break" class="page" style="text-align: center;">
+        <h2>🎉 Level Completed!</h2>
+        <p id="break-text" style="font-size: 18px;">You finished the level! Ready to face the next round of code bugs?</p>
+        <div style="display: flex; gap: 15px; justify-content: center;">
+            <button class="btn" style="background-color: var(--mint);" onclick="continueToNextLevel()">Keep Playing! 💪</button>
+            <button class="btn" style="background-color: var(--berry);" onclick="quitToWorksheet()">Stop & Show Score 📄</button>
+        </div>
+    </div>
+
+    <!-- PAGE 4: Final Worksheet & Scorecard -->
+    <div id="page-worksheet" class="page">
+        <h1>📝 My Bug Hunting Worksheet</h1>
+        
+        <div class="worksheet">
+            <div class="worksheet-row">
+                <span>🟢 Level 1: Variable & Input Basics</span>
+                <span id="check-l1" class="checkbox-done">❌</span>
+            </div>
+            <div class="worksheet-row">
+                <span>🔵 Level 2: Conditions & Logic Triggers</span>
+                <span id="check-l2" class="checkbox-done">❌</span>
+            </div>
+            <div class="worksheet-row">
+                <span>🟣 Level 3: Loops, Lists & Dictionary Boxes</span>
+                <span id="check-l3" class="checkbox-done">❌</span>
+            </div>
+            
+            <p style="text-align: center; font-size: 22px; margin-top: 25px; font-weight: bold;">
+                Total Score: <span id="total-score-val" style="color:#6c5ce7;">0</span> / 30
+            </p>
+        </div>
+
+        <div id="cheer-message" class="encouraging-msg"></div>
+        
+        <button class="btn" onclick="location.reload()">Try Again! 🔄</button>
+    </div>
+
+</div>
+
+<script>
+    // --- 30 Dynamic Organized Kid-Friendly Bug Questions ---
+    const level1Questions = [
+        { q: "Oh no! The score isn't storing correctly. Which line has the error?", type: "line", code: ["score = 10", "5 = score", "print(score)"], ans: 1, exp: "Line 2 is wrong! In Python, the variable name must always be on the left side of the = sign. It should be score = 5." },
+        { q: "The robot wants to say Hello. Find the line with the broken print command!", type: "line", code: ["message = 'Hello'", "Print(message)"], ans: 1, exp: "Line 2 has the bug! Python is case-sensitive, so it must be lowercase 'print()', not 'Print()' with a big P." },
+        { q: "We are trying to ask for a pet name. Find the broken line!", type: "line", code: ["pet = input('Enter pet name:')", "print('Your pet is' pet)"], ans: 1, exp: "Line 2 is broken! When printing variables and text together, you need a comma to separate them, like: print('Your pet is', pet)." },
+        { q: "Look at this variable code. Where is the bad variable name?", type: "line", code: ["my_age = 10", "1st_name = 'Alex'"], ans: 1, exp: "Line 2 is illegal! Variable names can never start with a number. They must start with a letter or an underscore." },
+        { q: "Someone forgot to close their text strings! Find the error line.", type: "line", code: ["greeting = \"Welcome to our game", "print(greeting)"], ans: 0, exp: "Line 1 is missing its closing double quote mark (\") at the end of the text!" },
+        { q: "Pick the code snippet below that creates a variable perfectly!", type: "options", code: [], options: ["fav-color = 'blue'", "fav_color = 'blue'", "fav color = 'blue'", "fav.color = 'blue'"], ans: 1, exp: "The second option is correct because variable names can only use letters, numbers, and underscores (_). No spaces, dashes, or dots!" },
+        { q: "Which of these option choices correctly prints out the word 'Python'?", type: "options", code: [], options: ["print(Python)", "print 'Python'", "print(\"Python\")", "echo(\"Python\")"], ans: 2, exp: "The third option is correct! Strings always need parentheses () and quote marks (\"\") to print words properly." },
+        { q: "Pick the correct code to ask someone for their lucky number.", type: "options", code: [], options: ["num = input(\"Enter number: \")", "num = input[Enter number]", "input(\"Enter number: \") = num", "num == input(\"Enter number\")"], ans: 0, exp: "The first one is perfect! It runs input() and stores the answer safely into the variable box 'num'." },
+        { q: "Find the hidden bug! Which line will crash because of spaces inside the variable name?", type: "line", code: ["user name = 'Sam'", "print('Hi')"], ans: 0, exp: "Line 1 has a space in 'user name'. Python gets confused by spaces in names! It should be user_name." },
+        { q: "We want to store a whole number into a score variable. Find the line that breaks this rule.", type: "line", code: ["my_score = 50", "high_score = \"one hundred\""], ans: 1, exp: "Line 2 turns the number into text by using quotes! To keep it a clean whole number (int), it should just be: high_score = 100." }
+    ];
+
+    const level2Questions = [
+        { q: "The traffic light code is broken! Find the line missing a key symbol.", type: "line", code: ["light = 'red'", "if light == 'red'", "    print('Stop!')"], ans: 1, exp: "Line 2 is missing the colon (:)! Every 'if' statement needs a colon at the very end of its line." },
+        { q: "This system tests if your candy count matches 10. Find the broken line!", type: "line", code: ["candies = 10", "if candies = 10:", "    print('Ten candies!')"], ans: 1, exp: "Line 2 is wrong! To compare or check if things match, you must use a double equal sign (==), not a single one (=)." },
+        { q: "Find the indentation spacing bug that will make Python complain!", type: "line", code: ["if score > 10:", "print('You win!')"], ans: 1, exp: "Line 2 needs to be pushed inside! Code that runs under an 'if' statement must be indented with 4 spaces." },
+        { q: "We are checking two things using standard logical operators. Where is the bug?", type: "line", code: ["age = 12", "if age > 10 AND age < 20:", "    print('Teen')"], ans: 1, exp: "Line 2 is broken! Python logical words must be lowercase. Use 'and', not uppercase 'AND'." },
+        { q: "The 'else' statement isn't working. Which line has the error?", type: "line", code: ["if age >= 18:", "    print('Adult')", "else age < 18:", "    print('Child')"], ans: 2, exp: "Line 3 is wrong! An 'else' statement can never have a conditional check next to it. It just stands alone as: else:" },
+        { q: "Pick the correct code choice that checks if someone has enough tickets (5 or more).", type: "options", code: [], options: ["if tickets => 5:", "if tickets >= 5:", "if tickets > = 5", "if tickets check 5:"], ans: 1, exp: "The second option is correct! The operator meaning greater than or equal to is written exactly as >=." },
+        { q: "Which of these choice templates writes an if-elif-else chain correctly?", type: "options", code: [], options: ["if x > 5:\n  print(1)\nelse if x == 5:\n  print(2)", "if x > 5:\n  print(1)\nelif x == 5:\n  print(2)\nelse:\n  print(3)", "if x > 5:\n  elif x == 5:"], ans: 1, exp: "The second structure is flawless! Python shortens 'else if' into the special code word 'elif'." },
+        { q: "Find the logic bug! We want to print 'Free' if you are a child OR senior.", type: "line", code: ["age = 5", "if age < 10 or age > 65", "    print('Free!')"], ans: 1, exp: "Line 2 is missing its block colon (:) right at the end of the logical statement!" },
+        { q: "Where is the typo in this multi-condition block?", type: "line", code: ["sunny = True", "if not sunny:", "    print('Rain')", "elsefor:", "    print('Sun')"], ans: 3, exp: "Line 4 is made up! There is no keyword called 'elsefor'. It should simply be 'else:'." },
+        { q: "Pick the correct code option that uses the NOT operator correctly.", type: "options", code: [], options: ["if is_weekend != True:", "if not is_weekend:", "Both are correct!"], ans: 2, exp: "Both are correct! Using '!= True' or putting 'not' in front are both great ways to check if a boolean is false!" }
+    ];
+
+    const level3Questions = [
+        { q: "This loop is supposed to repeat 5 times, but it crashes! Find the error line.", type: "line", code: ["for i range(5):", "    print('Hello')"], ans: 0, exp: "Line 1 is missing the word 'in'! It must be written as: for i in range(5):" },
+        { q: "Let's make a shopping list! Which line has the wrong brackets?", type: "line", code: ["items = ( 'apple', 'banana' )", "items.append('pear')"], ans: 0, exp: "Line 1 creates a Tuple because it uses parentheses (). Tuples are locked! To add items later, it must be a list with square brackets []." },
+        { q: "We want to look up Tom's age in our dictionary. Find the broken code line!", type: "line", code: ["ages = {'Tom': 10, 'Alex': 12}", "print(ages('Tom'))"], ans: 1, exp: "Line 2 is wrong! To look up a key inside a dictionary container, you must use square brackets, like: ages['Tom']." },
+        { q: "This while loop is missing something important. Find the line with the bug!", type: "line", code: ["x = 1", "while x < 5:", "    print(x)"], ans: 1, exp: "Line 2 causes an infinite loop trap! We forgot to add 'x = x + 1' inside the loop, so x stays 1 forever and never stops!" },
+        { q: "We are trying to slice the first two items out of a list. Find the bad syntax.", type: "line", code: ["toys = ['car', 'doll', 'ball']", "mine = toys[0, 2]"], ans: 1, exp: "Line 2 is incorrect! List slicing uses a colon (:), not a comma. It should be written as: toys[0:2]." },
+        { q: "Pick the option that properly loops through every item inside a list named 'fruits'.", type: "options", code: [], options: ["for fruits in fruit:", "for f in fruits:", "loop fruits items:", "for f range(fruits):"], ans: 1, exp: "The second option is perfect! It takes each fruit 'f' out of the list 'fruits' one by one!" },
+        { q: "Which code choice properly setups a dictionary tracking game points?", type: "options", code: [], options: ["points = ['Sam' = 10]", "points = {'Sam': 10, 'Amy': 15}", "points = ('Sam': 10)"], ans: 1, exp: "The second option is right! Dictionaries use curly braces {} and separate keys from values with a colon (:)." },
+        { q: "Find the line where we accidentally tried to change a locked tuple value!", type: "line", code: ["my_tuple = (1, 2, 3)", "my_tuple[0] = 99"], ans: 1, exp: "Line 2 crashes! Tuples are immutable, which means they are completely locked. You cannot change their values after making them!" },
+        { q: "We want to know how many items are inside our list. Pick the right option.", type: "options", code: [], options: ["print(count(mylist))", "print(mylist.length)", "print(len(mylist))"], ans: 2, exp: "The third option is correct! Python uses the short 'len()' function to count elements in a list." },
+        { q: "Find the bug line in this list code that tries to double numbers.", type: "line", code: ["nums = [1, 2]", "double = nums * '2'"], ans: 1, exp: "Line 2 crashes! You cannot multiply a list by text ('2'). It must be multiplied by a whole number integer like 2." }
+    ];
+
+    // --- State Machine ---
+    let currentLevel = 1;
+    let questionIndex = 0; // 0 to 9 per level
+    let scores = { l1: 0, l2: 0, l3: 0 };
+    let timerInterval = null;
+    let timeRemaining = 50;
+
+    const bgColorsByLevel = { 1: '#ffeaa7', 2: '#74b9ff', 3: '#fd79a8' };
+
+    function startQuiz() {
+        currentLevel = 1;
+        questionIndex = 0;
+        scores = { l1: 0, l2: 0, l3: 0 };
+        navigateToPage('page-game');
+        loadQuestion();
+    }
+
+    function navigateToPage(id) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if(id === 'page-game') {
+            document.body.style.backgroundColor = bgColorsByLevel[currentLevel];
+        } else {
+            document.body.style.backgroundColor = '#ced6e0';
+        }
+    }
+
+    function getCurrentQuestionList() {
+        if(currentLevel === 1) return level1Questions;
+        if(currentLevel === 2) return level2Questions;
+        return level3Questions;
+    }
+
+    function loadQuestion() {
+        clearInterval(timerInterval);
+        timeRemaining = 50;
+        document.getElementById('timer-count').innerText = timeRemaining;
+
+        document.getElementById('level-indicator').innerText = `Level ${currentLevel}`;
+        document.getElementById('question-tracker').innerText = `Question ${questionIndex + 1}/10`;
+        
+        const qList = getCurrentQuestionList();
+        const qData = qList[questionIndex];
+
+        document.getElementById('question-text').innerText = qData.q;
+
+        // Render code screen
+        const codeBox = document.getElementById('code-box');
+        codeBox.innerHTML = "";
+        if(qData.code && qData.code.length > 0) {
+            codeBox.style.display = "block";
+            qData.code.forEach((lineText, idx) => {
+                const lineDiv = document.createElement('div');
+                lineDiv.className = 'code-line';
+                lineDiv.innerHTML = `<span class="line-number">${idx + 1}</span><span>${escapeHtml(lineText)}</span>`;
+                codeBox.appendChild(lineDiv);
+            });
+        } else {
+            codeBox.style.display = "none";
+        }
+
+        // Render response buttons
+        const optionsBox = document.getElementById('options-box');
+        optionsBox.innerHTML = "";
+
+        if(qData.type === 'line') {
+            // Options are just line choices
+            qData.code.forEach((_, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = `Line ${idx + 1}`;
+                btn.onclick = () => checkAnswer(idx, btn);
+                optionsBox.appendChild(btn);
+            });
+        } else {
+            // Custom option snippets
+            qData.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.style.fontFamily = "'Courier New', monospace";
+                btn.innerHTML = escapeHtml(optText).replace(/\n/g, '<br>').replace(/ /g, '&nbsp;');
+                btn.onclick = () => checkAnswer(idx, btn);
+                optionsBox.appendChild(btn);
+            });
+        }
+
+        document.getElementById('explanation-box').style.display = 'none';
+        document.getElementById('next-btn').style.display = 'none';
+
+        // Start 50s Timer
+        timerInterval = setInterval(() => {
+            timeRemaining--;
+            document.getElementById('timer-count').innerText = timeRemaining;
+            if(timeRemaining <= 0) {
+                clearInterval(timerInterval);
+                timeoutQuestion();
+            }
+        }, 1000);
+    }
+
+    function checkAnswer(chosenIdx, clickedBtn) {
+        clearInterval(timerInterval);
+        const qData = getCurrentQuestionList()[questionIndex];
+        const allBtns = document.querySelectorAll('.option-btn');
+        allBtns.forEach(b => b.disabled = true);
+
+        if(chosenIdx === qData.ans) {
+            clickedBtn.classList.add('correct');
+            addScore();
+        } else {
+            clickedBtn.classList.add('wrong');
+            allBtns[qData.ans].classList.add('correct');
+        }
+
+        showExplanation(qData.exp);
+    }
+
+    function timeoutQuestion() {
+        const qData = getCurrentQuestionList()[questionIndex];
+        const allBtns = document.querySelectorAll('.option-btn');
+        allBtns.forEach(b => b.disabled = true);
+        allBtns[qData.ans].classList.add('correct');
+        showExplanation("⏰ Time ran out! " + qData.exp);
+    }
+
+    function showExplanation(text) {
+        document.getElementById('explanation-text').innerText = text;
+        document.getElementById('explanation-box').style.display = 'block';
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function addScore() {
+        if(currentLevel === 1) scores.l1++;
+        if(currentLevel === 2) scores.l2++;
+        if(currentLevel === 3) scores.l3++;
+    }
+
+    function handleNextProgression() {
+        questionIndex++;
+        if(questionIndex < 10) {
+            loadQuestion();
+        } else {
+            // Level ended! Prompt choice screen
+            clearInterval(timerInterval);
+            if(currentLevel < 3) {
+                document.getElementById('break-text').innerText = `You completed Level ${currentLevel} with a score of ${currentLevel===1?scores.l1:scores.l2}/10! Do you want to try the next level?`;
+                navigateToPage('page-break');
+            } else {
+                // Completed all levels
+                quitToWorksheet();
+            }
+        }
+    }
+
+    function continueToNextLevel() {
+        currentLevel++;
+        questionIndex = 0;
+        navigateToPage('page-game');
+        loadQuestion();
+    }
+
+    function quitToWorksheet() {
+        navigateToPage('page-worksheet');
+        
+        // Update checkboxes based on levels attempted/completed
+        if(scores.l1 > 0 || questionIndex > 0 || currentLevel > 1) document.getElementById('check-l1').innerText = `✅ (${scores.l1}/10)`;
+        if(currentLevel >= 2 && (scores.l2 > 0 || currentLevel > 2)) document.getElementById('check-l2').innerText = `✅ (${scores.l2}/10)`;
+        if(currentLevel === 3 && questionIndex >= 9) document.getElementById('check-l3').innerText = `✅ (${scores.l3}/10)`;
+
+        const grandTotal = scores.l1 + scores.l2 + scores.l3;
+        document.getElementById('total-score-val').innerText = grandTotal;
+
+        // Custom Encouraging Message based on total score
+        const cheerBox = document.getElementById('cheer-message');
+        if(grandTotal === 30) {
+            cheerBox.innerText = "🌟 UNBELIEVABLE! You are an expert Python Bug Hunter Wizard! 🧙‍♂️🐍";
+        } else if(grandTotal >= 20) {
+            cheerBox.innerText = "🚀 Awesome Job! You found so many tricky bugs! Keep coding! 💻";
+        } else if(grandTotal >= 10) {
+            cheerBox.innerText = "👍 Good effort, Explorer! You're learning fast. Try again to beat your high score! 🕹️";
+        } else {
+            cheerBox.innerText = "🌱 Great practice! Code takes time to master. Reset and hunt those bugs again! 💪";
+        }
+    }
+
+    function escapeHtml(text) {
+        return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+</script>
+
+</body>
+</html>
